@@ -34,7 +34,7 @@ sed -i 's/console=serial0,[0-9]* //' /boot/firmware/cmdline.txt 2>/dev/null || \
 
 echo "==> Dateien nach $PREFIX"
 mkdir -p "$PREFIX" "$CFGDIR" "$STATEDIR"
-cp -r "$REPO_DIR/deck" "$PREFIX/"
+cp -R "$REPO_DIR/deck" "$PREFIX/"
 
 echo "==> flipperbridge vendoren (g4meover-companion)"
 mkdir -p "$PREFIX/vendor"
