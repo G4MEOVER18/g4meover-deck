@@ -12,15 +12,17 @@ konvertiert es und knackt per Wörterliste oder Maske.
 
 Nur für autorisierte Sicherheitstests an eigenen Netzen.
 """
+
 from __future__ import annotations
+
 import argparse
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # deck/ importierbar
-import wpa_crack as wc  # noqa: E402
-import handshake_capture as hcap  # noqa: E402
+import handshake_capture as hcap
+import wpa_crack as wc
 
 
 def _print_networks(nets):
@@ -28,7 +30,7 @@ def _print_networks(nets):
         print("  (keine Netze/Handshakes)")
         return
     for n in nets:
-        print(f"  [{n.get('kind','?'):5}] {n['bssid']}  SSID={n['ssid']!r}")
+        print(f"  [{n.get('kind', '?'):5}] {n['bssid']}  SSID={n['ssid']!r}")
 
 
 def _print_cracked(res):
@@ -50,18 +52,24 @@ def main() -> int:
     p_info = sub.add_parser("info", help=".pcap -> Handshakes/Netze auflisten")
     p_info.add_argument("pcap")
     p_dict = sub.add_parser("dict", help="Dictionary-Angriff")
-    p_dict.add_argument("pcap"); p_dict.add_argument("wordlist")
+    p_dict.add_argument("pcap")
+    p_dict.add_argument("wordlist")
     p_dict.add_argument("--timeout", type=int, default=3600)
     p_mask = sub.add_parser("mask", help="Bruteforce per Maske")
-    p_mask.add_argument("pcap"); p_mask.add_argument("mask")
+    p_mask.add_argument("pcap")
+    p_mask.add_argument("mask")
     p_mask.add_argument("--timeout", type=int, default=3600)
     p_show = sub.add_parser("show", help="Bereits geknackte (Potfile) anzeigen")
     p_show.add_argument("hc22000")
-    p_cap = sub.add_parser("capture", help="Live von Satelliten-Serial (0x25) mitschneiden -> pcap")
+    p_cap = sub.add_parser(
+        "capture", help="Live von Satelliten-Serial (0x25) mitschneiden -> pcap"
+    )
     p_cap.add_argument("port", help="Serial-Port des Satelliten (z.B. COM26)")
     p_cap.add_argument("out_pcap", nargs="?", default="handshake.pcap")
     p_cap.add_argument("--seconds", type=float, default=30.0)
-    p_cap.add_argument("--wordlist", help="wenn gesetzt: direkt Dictionary-Angriff anschließen")
+    p_cap.add_argument(
+        "--wordlist", help="wenn gesetzt: direkt Dictionary-Angriff anschließen"
+    )
     args = ap.parse_args()
 
     if args.cmd == "detect":
@@ -79,10 +87,12 @@ def main() -> int:
 
     if args.cmd == "capture":
         print(f"Schneide {args.seconds:.0f}s an {args.port} mit ([HSRAW]-Frames) ...")
-        cap = hcap.capture_from_serial(args.port, args.out_pcap,
-                                       seconds=args.seconds, base_ts=int(time.time()))
+        cap = hcap.capture_from_serial(
+            args.port, args.out_pcap, seconds=args.seconds, base_ts=int(time.time())
+        )
         if cap.get("error"):
-            print("Fehler:", cap["error"]); return 1
+            print("Fehler:", cap["error"])
+            return 1
         print(f"{cap['frames']} EAPOL-Frames -> {cap['pcap']}")
         args.pcap = cap["pcap"]  # weiter wie 'info'/'dict'
         args.timeout = 3600
@@ -91,17 +101,21 @@ def main() -> int:
     # info/dict/mask: erst konvertieren
     conv = wc.pcap_to_hc22000(args.pcap)
     if conv.get("error") and not conv.get("hc22000"):
-        print("Fehler:", conv["error"]); return 1
+        print("Fehler:", conv["error"])
+        return 1
     print(f"Handshakes/PMKID gefunden: {conv['count']} -> {conv.get('hc22000')}")
     _print_networks(conv["networks"])
     if args.cmd == "info":
         return 0
     if conv["count"] == 0:
-        print("Nichts zu knacken."); return 1
+        print("Nichts zu knacken.")
+        return 1
 
     if args.cmd == "dict":
         print(f"\nDictionary-Angriff mit {args.wordlist} ...")
-        _print_cracked(wc.crack_dictionary(conv["hc22000"], args.wordlist, timeout=args.timeout))
+        _print_cracked(
+            wc.crack_dictionary(conv["hc22000"], args.wordlist, timeout=args.timeout)
+        )
     elif args.cmd == "mask":
         print(f"\nBruteforce mit Maske {args.mask} ...")
         _print_cracked(wc.crack_mask(conv["hc22000"], args.mask, timeout=args.timeout))

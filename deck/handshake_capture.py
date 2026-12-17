@@ -13,7 +13,9 @@ schreibt sie als gültiges .pcap (LINKTYPE_IEEE802_11 = 105) und übergibt es an
 
 Nur für autorisierte Sicherheitstests an eigenen Netzen.
 """
+
 from __future__ import annotations
+
 import re
 import struct
 import time
@@ -47,7 +49,7 @@ def parse_hsraw(text: str) -> list[bytes]:
     frames = []
     for m in _HSRAW.finditer(text):
         h = m.group(1)
-        if len(h) >= 24 and len(h) % 2 == 0:   # >=12 Byte (Header) und gerade
+        if len(h) >= 24 and len(h) % 2 == 0:  # >=12 Byte (Header) und gerade
             try:
                 frames.append(bytes.fromhex(h))
             except ValueError:
@@ -55,8 +57,9 @@ def parse_hsraw(text: str) -> list[bytes]:
     return frames
 
 
-def capture_from_serial(port: str, out_pcap: str, seconds: float = 30.0,
-                        base_ts: int | None = None) -> dict:
+def capture_from_serial(
+    port: str, out_pcap: str, seconds: float = 30.0, base_ts: int | None = None
+) -> dict:
     """Lauscht `seconds` an der Satelliten-Serial, sammelt [HSRAW]-Frames -> .pcap.
     Liefert {pcap, frames, error}. base_ts vom Aufrufer (z.B. int(time.time()))."""
     try:
@@ -78,7 +81,11 @@ def capture_from_serial(port: str, out_pcap: str, seconds: float = 30.0,
         return {"error": str(e), "frames": 0}
     frames = parse_hsraw(buf)
     if not frames:
-        return {"error": "keine [HSRAW]-Frames empfangen", "frames": 0, "pcap": out_pcap}
+        return {
+            "error": "keine [HSRAW]-Frames empfangen",
+            "frames": 0,
+            "pcap": out_pcap,
+        }
     write_pcap(frames, out_pcap, base_ts=base_ts)
     return {"pcap": out_pcap, "frames": len(frames), "error": ""}
 
@@ -89,9 +96,12 @@ if __name__ == "__main__":  # Selbsttest: synthetischer Frame -> pcap -> zurück
     print("geparste Frames:", len(fr), "erster len:", len(fr[0]))
     write_pcap(fr, "_selftest.pcap", base_ts=1000)
     raw = open("_selftest.pcap", "rb").read()
-    magic, = struct.unpack("<I", raw[:4])
-    net, = struct.unpack("<I", raw[20:24])
-    print(f"pcap magic=0x{magic:08X} linktype={net} groesse={len(raw)}B "
-          f"({'OK' if magic == 0xA1B2C3D4 and net == LINKTYPE_IEEE802_11 else 'FEHLER'})")
+    (magic,) = struct.unpack("<I", raw[:4])
+    (net,) = struct.unpack("<I", raw[20:24])
+    print(
+        f"pcap magic=0x{magic:08X} linktype={net} groesse={len(raw)}B "
+        f"({'OK' if magic == 0xA1B2C3D4 and net == LINKTYPE_IEEE802_11 else 'FEHLER'})"
+    )
     import os
+
     os.remove("_selftest.pcap")

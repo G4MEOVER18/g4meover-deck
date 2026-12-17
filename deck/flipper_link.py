@@ -8,11 +8,14 @@ erscheint der Flipper als /dev/ttyACM0.
 flipperbridge stammt aus dem Repo g4meover-companion und wird von install.sh nach
 /opt/g4meover-deck/vendor gelegt (dort im sys.path).
 """
+
 from __future__ import annotations
+
 import glob
 
 try:
     from flipperbridge import FlipperBridge  # aus vendor/ (install.sh)
+
     HAVE_BRIDGE = True
 except ImportError:
     HAVE_BRIDGE = False
@@ -23,6 +26,7 @@ def find_flipper() -> str | None:
     funktioniert auf Windows COMx UND Linux), dann Fallback /dev/ttyACM*."""
     try:
         import device_discovery
+
         port = device_discovery.find_port("Flipper Zero")
         if port:
             return port
@@ -41,7 +45,7 @@ class FlipperLink:
             raise RuntimeError("Kein Flipper an /dev/ttyACM* gefunden")
         self._fb: FlipperBridge | None = None
 
-    def __enter__(self) -> "FlipperLink":
+    def __enter__(self) -> FlipperLink:
         self._fb = FlipperBridge(self.port)
         return self
 

@@ -7,7 +7,9 @@ Spricht das TI Z-Stack Monitor-Test-Protokoll (ZNP/MT) mit dem CC2531-Koordinato
 ZNP-Frame:  SOF(0xFE) | LEN | CMD0 | CMD1 | DATA[LEN] | FCS(=XOR LEN..DATA)
 Live verifiziert: SYS_PING -> `fe 02 61 01 79 01 1a` (cap=0x0179).
 """
+
 from __future__ import annotations
+
 import time
 
 import serial
@@ -32,7 +34,7 @@ class ZigbeeLink:
         self.baud = baud
         self._s: serial.Serial | None = None
 
-    def open(self) -> "ZigbeeLink":
+    def open(self) -> ZigbeeLink:
         self._s = serial.Serial(self.port, self.baud, timeout=1.0)
         time.sleep(0.2)
         self._s.reset_input_buffer()
@@ -43,8 +45,11 @@ class ZigbeeLink:
             self._s.close()
             self._s = None
 
-    def __enter__(self): return self.open()
-    def __exit__(self, *a): self.close()
+    def __enter__(self):
+        return self.open()
+
+    def __exit__(self, *a):
+        self.close()
 
     def _sreq(self, cmd, data: bytes = b"", timeout: float = 1.5):
         """Sendet SREQ, liest die SRSP-Nutzdaten (oder None)."""
@@ -76,8 +81,13 @@ class ZigbeeLink:
         d = self._sreq(SYS_VERSION)
         if not d or len(d) < 5:
             return None
-        return {"transport": d[0], "product": d[1],
-                "major": d[2], "minor": d[3], "maintrel": d[4]}
+        return {
+            "transport": d[0],
+            "product": d[1],
+            "major": d[2],
+            "minor": d[3],
+            "maintrel": d[4],
+        }
 
     def info(self) -> dict:
         cap = self.ping()
@@ -86,9 +96,16 @@ class ZigbeeLink:
 
 
 CAP_FLAGS = {  # ZNP MT-Capabilities-Bits (Auszug)
-    0x0001: "SYS", 0x0002: "MAC", 0x0004: "NWK", 0x0008: "AF",
-    0x0010: "ZDO", 0x0020: "SAPI", 0x0040: "UTIL", 0x0080: "DEBUG",
-    0x0100: "APP", 0x1000: "ZOAD",
+    0x0001: "SYS",
+    0x0002: "MAC",
+    0x0004: "NWK",
+    0x0008: "AF",
+    0x0010: "ZDO",
+    0x0020: "SAPI",
+    0x0040: "UTIL",
+    0x0080: "DEBUG",
+    0x0100: "APP",
+    0x1000: "ZOAD",
 }
 
 
@@ -98,15 +115,20 @@ def cap_names(cap: int) -> list[str]:
 
 if __name__ == "__main__":
     import sys
+
     sys.path.insert(0, ".")
     import device_discovery as dd
+
     port = dd.find_port("CC2531 Zigbee")
     if not port:
-        print("CC2531 nicht gefunden"); sys.exit(1)
+        print("CC2531 nicht gefunden")
+        sys.exit(1)
     with ZigbeeLink(port) as z:
         i = z.info()
         cap = i["capabilities"]
         print(f"CC2531 @ {port}")
         print(f"  erreichbar : {i['reachable']}")
-        print(f"  caps       : 0x{cap:04X} ({', '.join(cap_names(cap)) if cap else '-'})")
+        print(
+            f"  caps       : 0x{cap:04X} ({', '.join(cap_names(cap)) if cap else '-'})"
+        )
         print(f"  version    : {i['version']}")

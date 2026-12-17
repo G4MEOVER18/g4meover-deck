@@ -13,7 +13,9 @@ Topics: dogytag/<device>/{status,telemetry,lora,433,wifi_seen,event}
 
 Nur eigene Infrastruktur. Broker-Zugang via Env überschreibbar.
 """
+
 from __future__ import annotations
+
 import json
 import os
 import time
@@ -27,6 +29,7 @@ TOPIC = os.getenv("DOGYTAG_TOPIC", "dogytag/#")
 
 def _client():
     import paho.mqtt.client as mqtt
+
     try:  # paho v2 API
         c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1)
     except (AttributeError, TypeError):  # paho v1
@@ -48,7 +51,10 @@ def detect() -> dict:
         c.disconnect()
         return {"ready": True, "broker": f"{BROKER_HOST}:{BROKER_PORT}", "error": ""}
     except Exception as e:  # noqa: BLE001
-        return {"ready": False, "error": f"Broker {BROKER_HOST}:{BROKER_PORT} nicht erreichbar: {e}"}
+        return {
+            "ready": False,
+            "error": f"Broker {BROKER_HOST}:{BROKER_PORT} nicht erreichbar: {e}",
+        }
 
 
 def snapshot(seconds: float = 8.0) -> dict:
@@ -93,18 +99,20 @@ def summarize(snap: dict) -> list[dict]:
     for dev, kinds in sorted(snap.get("devices", {}).items()):
         st = kinds.get("status", {})
         tel = kinds.get("telemetry", {})
-        out.append({
-            "device": dev,
-            "online": st.get("online"),
-            "state": st.get("state") or tel.get("state"),
-            "joined": st.get("joined", tel.get("joined")),
-            "bat_pct": st.get("bat_pct"),
-            "bat_mv": st.get("bat_mv") or tel.get("bat_mv"),
-            "gw_rssi": st.get("gw_rssi") or tel.get("gw_rssi"),
-            "mode": st.get("mode") or tel.get("mode"),
-            "fw": st.get("fw"),
-            "radio": "LoRaWAN/Mesh",
-        })
+        out.append(
+            {
+                "device": dev,
+                "online": st.get("online"),
+                "state": st.get("state") or tel.get("state"),
+                "joined": st.get("joined", tel.get("joined")),
+                "bat_pct": st.get("bat_pct"),
+                "bat_mv": st.get("bat_mv") or tel.get("bat_mv"),
+                "gw_rssi": st.get("gw_rssi") or tel.get("gw_rssi"),
+                "mode": st.get("mode") or tel.get("mode"),
+                "fw": st.get("fw"),
+                "radio": "LoRaWAN/Mesh",
+            }
+        )
     return out
 
 
@@ -116,5 +124,7 @@ if __name__ == "__main__":
         snap = snapshot(8)
         print(f"{snap['messages']} Nachrichten, {len(snap['devices'])} Geräte")
         for row in summarize(snap):
-            print(f"  {row['device']:12} state={row['state']} joined={row['joined']} "
-                  f"bat={row['bat_pct']}% gw_rssi={row['gw_rssi']} mode={row['mode']}")
+            print(
+                f"  {row['device']:12} state={row['state']} joined={row['joined']} "
+                f"bat={row['bat_pct']}% gw_rssi={row['gw_rssi']} mode={row['mode']}"
+            )
