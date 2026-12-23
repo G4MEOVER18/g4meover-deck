@@ -1,5 +1,7 @@
 # G4MEOVER Deck — Ökosystem-OS für Raspberry Pi 4
 
+> ***The Operator's Instrument.***
+
 [![CI](https://github.com/G4MEOVER18/g4meover-deck/actions/workflows/python-lint.yml/badge.svg)](https://github.com/G4MEOVER18/g4meover-deck/actions/workflows/python-lint.yml)
 
 Das **Gehirn** des G4MEOVER-Pentest-Ökosystems. Verwandelt einen Raspberry Pi 4 in
@@ -70,6 +72,9 @@ curl -X POST localhost:8712/sat/trigger -d '{"id":1}'
 > Der Relay nimmt ukfe_rf-Frames auf **beiden** seiner UARTs an (routing-robust).
 
 ## Komponenten
+
+> *The Deck Behind the Machine.*
+
 | Datei | Rolle |
 |---|---|
 | `deck/ukfe_rf.py` | Protokoll (verifiziert byte-genau zu C) |
@@ -85,3 +90,7 @@ Security Suite + Pentest-Cockpit auf dem Deck vereint jede Aktion über das jewe
 geeignetste Gerät/Funkband ausführen, sichtbar in einer UI (Aktion · Gerät · Funk · Status).
 
 > Nur für autorisierte Sicherheitstests auf eigenen Geräten.
+
+---
+
+<p align="center"><em>Control at Your Fingertips.</em></p>
